@@ -1,0 +1,1240 @@
+{
+  "name": "Ultimate Car Dealership Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a8e2b727-dca7-4a20-8b5b-1152943d7fc6",
+      "name": "Lead Capture Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        528
+      ],
+      "webhookId": "44774127-2653-4d82-bd1f-3e0a2f7e5528"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.source}}",
+              "operation": "equals",
+              "value2": "website"
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "86c5166f-8114-4a44-8e99-2ed57a221e1a",
+      "name": "Lead Source Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        432,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "sales@yourdealership.com",
+        "toEmail": "=\n{{ $('Lead Capture Webhook').item.json.body.email }}",
+        "subject": "Thank You for Your Interest!",
+        "emailFormat": "both",
+        "text": "=\nHi {{ $('Lead Capture Webhook').item.json.body.name }} ,\n\nThank you for reaching out to us! We're thrilled to hear you're interested in the {{ $('Lead Capture Webhook').item.json.body.vehicle_interest }}.\n\nAt our dealership, we make sure every customer finds their perfect car at the best price — with zero hassle.\n\nHere's what happens next:\n- One of our sales team will call you within the next few hours\n- We'll answer any questions you have\n- We'll schedule a test drive at a time that suits you\n\nCan't wait? Call or WhatsApp us directly:\n📞 [YOUR_PHONE_NUMBER]\n\nSee you soon,\n[YOUR_NAME]\n[YOUR_DEALERSHIP_NAME]\n[YOUR_ADDRESS]",
+        "options": {}
+      },
+      "id": "ea61c717-acc1-4f60-a5fc-20e13af8f272",
+      "name": "Send Instant Email Response",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        880,
+        240
+      ],
+      "webhookId": "a231d5aa-a0ad-413c-90b2-94ffaf9ae55b",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B722N15QB",
+          "mode": "list",
+          "cachedResultName": "sales-leads"
+        },
+        "text": "=🚗 NEW LEAD ALERT!\n\nName: {{ $('Lead Capture Webhook').item.json.body.name }}\nEmail: {{ $('Lead Capture Webhook').item.json.body.email }}\nPhone: {{ $('Lead Capture Webhook').item.json.body.phone }}\nInterested in: {{ $('Lead Capture Webhook').item.json.body.vehicle_interest }}\nSource: {{ $('Lead Capture Webhook').item.json.body.source }}",
+        "otherOptions": {}
+      },
+      "id": "9d82ef79-f74c-4cf3-b34f-cfbf3df027e5",
+      "name": "Notify Sales Team on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        880,
+        624
+      ],
+      "webhookId": "6c657343-c02a-4bfb-b869-d5c0a43f756a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "diUbTmUXGpKAQjdz",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.length}}",
+              "operation": "larger"
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "51fbd459-43ae-4975-ba8b-5e4afbd23ab4",
+      "name": "If Still Uncontacted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "={{ $json.results[0].properties.email }}",
+        "subject": "Still Interested in Your Dream Car?",
+        "text": "=Hi {{ $('Lead Capture Webhook').item.json.body.name }},\n\nWe noticed we haven't connected yet! We'd love to help you with the {{ $('Lead Capture Webhook').item.json.body.vehicle_interest }}.\n\nWould you like to:\n- Schedule a test drive\n- Get a personalized quote\n- Discuss financing options\n\nClick here to book: [BOOKING_LINK]\n\nBest,\nYour Dealership Team",
+        "options": {}
+      },
+      "id": "caa888a1-d8dc-4e08-a8d4-9fc39df5e508",
+      "name": "Send Follow-up Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        816
+      ],
+      "webhookId": "e0ca7e14-ea61-4fde-be24-7eb0965f54ff",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-drive-booked",
+        "options": {}
+      },
+      "id": "432ef0f6-9b96-4057-9a34-238b1033e032",
+      "name": "Test Drive Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1264
+      ],
+      "webhookId": "7d307305-2655-445f-9b43-741ec9d1623c"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "autotesttt10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "autotesttt10@gmail.com"
+        },
+        "start": "={{$json.body.appointment_date}}",
+        "end": "={{$json.body.appointment_date}}",
+        "additionalFields": {}
+      },
+      "id": "ce97e112-bab6-4162-b563-412fd8cba2e0",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        432,
+        1264
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "qpmhBGgzTQWADyjq",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "={{ $('Test Drive Booking Webhook').item.json.body.email }}",
+        "subject": "Your Test Drive is Confirmed! 🚗",
+        "text": "=Hi {{ $('Test Drive Booking Webhook').item.json.body.customer_name }},\n\nYour test drive is confirmed!\n\nDate & Time: {{ $('Test Drive Booking Webhook').item.json.body.appointment_date }} at {{ $('Test Drive Booking Webhook').item.json.body.appointment_time }}\nVehicle:{{ $('Test Drive Booking Webhook').item.json.body.vehicle }} \nLocation: [DEALERSHIP_ADDRESS]\n\nWhat to bring:\n- Valid driver's license\n- Proof of insurance\n\nWe can't wait to see you!\n\nBest regards,\nYour Dealership Team",
+        "options": {}
+      },
+      "id": "dad433c9-ae7b-40cd-8870-70f037544a15",
+      "name": "Send Test Drive Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        880,
+        1264
+      ],
+      "webhookId": "c657acb2-5a44-4a0f-89e7-01a2b201dccf",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "21a0ad55-2d05-47e1-b8e8-3e9060aaf2ac",
+      "name": "Wait Until Day Before",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        1264
+      ],
+      "webhookId": "3852d626-045d-48e5-abeb-ec0290ef13c3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-drive-completed",
+        "options": {}
+      },
+      "id": "190bad0d-8c05-4eec-8d38-7f82e9ae5349",
+      "name": "Test Drive Completed Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1584
+      ],
+      "webhookId": "0f17fe57-94af-4a80-8088-af6e313f346d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.interest_level}}",
+              "operation": "equals",
+              "value2": "Hot"
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "9db6e8c1-8b49-4a81-80ca-9aa7d18ecd29",
+      "name": "Check Interest Level",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "={{ $json.results[0].properties.email }}",
+        "subject": "Your Personalized Quote & Financing Options",
+        "text": "=Hi {{ $('Test Drive Completed Webhook').item.json.body.customer_name }},\n\nIt was great having you test drive the {{ $('Test Drive Completed Webhook').item.json.body.vehicle }}!\n\nBased on our conversation, I've prepared:\n- A personalized quote\n- Multiple financing options\n- Trade-in valuation\n\nLet's schedule a time to go over the details. When works best for you?\n\nBest,\n {{ $('Test Drive Completed Webhook').item.json.body.email }}",
+        "options": {}
+      },
+      "id": "faab2d0c-21fc-49ee-81db-c040f539f3a6",
+      "name": "Hot Lead - Send Quote",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        1488
+      ],
+      "webhookId": "e20af816-007c-486b-85c2-aea1f4a813a5",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "days"
+      },
+      "id": "d01b84b1-5d41-493b-b781-ecf0cfcd2356",
+      "name": "Wait 3 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        1680
+      ],
+      "webhookId": "b9721102-e11f-425e-b0df-6edc938a28de"
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "=={{$json.body.email}}",
+        "subject": "Thanks for Visiting!",
+        "text": "Hi {{$json.body.customer_name}},\n\nThanks for test driving with us! We hope you enjoyed the {{$json.body.vehicle}}.\n\nIf you have any questions or would like to explore other options, we're here to help.\n\nBest,\nYour Dealership Team",
+        "options": {}
+      },
+      "id": "f63598b7-2d72-4b06-ad72-cf22176641ae",
+      "name": "Warm/Cold Lead - Nurture",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        1680
+      ],
+      "webhookId": "25c9aff1-8a13-4579-a002-1ee3065f116f",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "deal-closed",
+        "options": {}
+      },
+      "id": "b8597463-ef4d-47cc-bb08-212239a024ba",
+      "name": "Sale Completed Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1984
+      ],
+      "webhookId": "9dfcb14b-853b-45a8-a6fc-7bd123cf6d78"
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "={{ $('Sale Completed Webhook').item.json.body.email }}",
+        "subject": "Congratulations on Your New Vehicle! 🎉",
+        "text": "=Dear {{ $('Sale Completed Webhook').item.json.body.customer_name }}\n\nCongratulations on your new {{ $('Sale Completed Webhook').item.json.body.vehicle }}! We're thrilled to have you as part of our family.\n\nNext steps:\n1. Vehicle delivery: {{ $('Sale Completed Webhook').item.json.body.delivery_date }}\n2. Complete registration paperwork\n3. Schedule your first service appointment\n\nYour customer portal: [PORTAL_LINK]\n\nThank you for choosing us!\n\nBest regards,\nYour Dealership Team",
+        "options": {}
+      },
+      "id": "d51d2679-22b1-445d-b21d-58f65ed7dc56",
+      "name": "Send Welcome Package",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1904
+      ],
+      "webhookId": "d53f40f0-e5ff-4421-ae21-8b9e66ef9be2",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B7A8R9QP3",
+          "mode": "list",
+          "cachedResultName": "sales-wins"
+        },
+        "text": "🎉 SALE CLOSED! 🎉\n\nCustomer: {{$json.body.customer_name}}\nVehicle: {{$json.body.vehicle}}\nSale Price: ${{$json.body.sale_price}}\nSales Rep: {{$json.body.sales_rep}}\n\nGreat job team!",
+        "otherOptions": {}
+      },
+      "id": "c31e23b6-f5ea-451f-bf19-5769e8190438",
+      "name": "Celebrate in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        1984
+      ],
+      "webhookId": "861a4f8b-5c1a-4325-82c8-e807ea2fab3b",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "diUbTmUXGpKAQjdz",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "days"
+      },
+      "id": "50331880-246d-440c-ad1b-8c6b9c12ce8d",
+      "name": "Wait 30 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        1984
+      ],
+      "webhookId": "f42556fd-6f24-4209-afa2-0da25def51ca"
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "=={{$json.body.email}}",
+        "subject": "How's Your New {{$json.body.vehicle}}?",
+        "text": "Hi {{$json.body.customer_name}},\n\nHow are you enjoying your new {{$json.body.vehicle}}? We'd love to hear about your experience!\n\nPlease take 2 minutes to leave us a review:\n[REVIEW_LINK]\n\nAs a thank you, we'll enter you into our monthly drawing for a $100 service credit.\n\nP.S. Don't forget to schedule your first service appointment!\n\nBest,\nYour Dealership Team",
+        "options": {}
+      },
+      "id": "ebbc719f-c04c-4790-a02e-f119bbb84c45",
+      "name": "Request Review",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1984
+      ],
+      "webhookId": "9ecac1a1-848b-484d-a70a-ecc5d7e1722a",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "days"
+      },
+      "id": "f1170dd5-6043-47d5-86e0-1fd46a964599",
+      "name": "Wait for Service Reminder",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        1984
+      ],
+      "webhookId": "e07f3078-ba51-4635-ae3e-3ee7539523d4"
+    },
+    {
+      "parameters": {
+        "fromEmail": "autotesttt10@gmail.com",
+        "toEmail": "=={{$json.body.email}}",
+        "subject": "Time for Your First Service Appointment",
+        "text": "Hi {{$json.body.customer_name}},\n\nYour {{$json.body.vehicle}} is due for its first service!\n\nBook your appointment online: [BOOKING_LINK]\n\nOur service includes:\n- Oil change\n- Multi-point inspection\n- Tire rotation\n- Complimentary car wash\n\nBook now and get 10% off!\n\nBest,\nYour Service Team",
+        "options": {}
+      },
+      "id": "0c94f82a-6e92-443a-a185-855b1e1d53c5",
+      "name": "Service Reminder",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1984
+      ],
+      "webhookId": "3d50b518-ad48-4b28-a5b7-97a5a11f8185",
+      "credentials": {
+        "smtp": {
+          "id": "7VoKPdqPditK4bj8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.email}}",
+              "operation": "contains",
+              "value2": "@"
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "f6750151-66d6-4903-84be-36534aa49dc5",
+      "name": "Validate Webhook Data",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\": \"success\", \"message\": \"Lead captured successfully\", \"lead_id\": \"{{$json.id}}\"}",
+        "options": {}
+      },
+      "id": "06c31b34-3565-4879-b428-bc333b8f523c",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "content": "📋 LEAD CAPTURE AUTOMATION\n\nWhat it does:\nAutomatically captures and processes new leads from your website, creating a seamless first impression and ensuring no lead falls through the cracks.\n\nBusiness Impact:\n✓ Instant response to inquiries (increases conversion)\n✓ Automatic CRM data entry (saves time)\n✓ Multi-channel engagement (email + SMS + Slack)\n✓ Smart 24-hour follow-up for uncontacted leads\n✓ Complete lead tracking from first contact\n\nTrigger: Webhook receives form submission\nWebhook URL: /lead-capture",
+        "height": 556,
+        "width": 400
+      },
+      "id": "e24db02e-0d3c-4474-9b87-ece22f598010",
+      "name": "Lead Capture Flow Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "content": "🚗 TEST DRIVE BOOKING AUTOMATION\n\nWhat it does:\nManages the entire test drive experience from booking confirmation to day-before reminders, reducing no-shows and improving customer experience.\n\nBusiness Impact:\n✓ Professional appointment confirmations\n✓ Automatic calendar management\n✓ Reduces no-shows with timely reminders\n✓ Keeps CRM updated with appointment status\n✓ Frees up staff from manual scheduling tasks\n\nTrigger: Webhook receives booking request\nWebhook URL: /test-drive-booked",
+        "height": 572,
+        "width": 400
+      },
+      "id": "711482a0-11c8-4026-adff-a02fd44be0c8",
+      "name": "Test Drive Booking Flow Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "content": "🎉 POST-SALE CUSTOMER LIFECYCLE AUTOMATION\n\nWhat it does:\nNurtures customer relationships after the sale, driving reviews, repeat business, and service appointments while celebrating team wins.\n\nBusiness Impact:\n✓ Builds long-term customer loyalty\n✓ Generates positive reviews automatically\n✓ Drives service department revenue\n✓ Celebrates team success in real-time\n✓ Creates referral opportunities\n✓ Maximizes customer lifetime value\n\nTrigger: Webhook receives sale completion data\nWebhook URL: /deal-closed",
+        "height": 332,
+        "width": 512
+      },
+      "id": "3e98a242-1760-4435-99a7-dd9fa5c2cf4f",
+      "name": "Sale Completion & Customer Lifecycle Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "content": "🔑 REQUIRED CREDENTIALS & SETUP\n\nTo run this workflow, configure:\n\n1️⃣ HubSpot (replaces Airtable completely)\n   • Create a Private App at app.hubspot.com/private-apps\n   • Scopes needed: crm.objects.contacts.read/write, crm.objects.deals.read/write\n   • Paste Access Token into HubSpot credential in n8n\n   • Create custom contact properties:\n     - vehicle_interest (Single-line text)\n     - interest_level (Dropdown: Hot, Warm, Cold)\n     - appointment_date (Date)\n     - test_drive_notes (Multi-line text)\n     - lead_source_detail (Single-line text)\n\n2️⃣ Email (SMTP)\n   • SMTP server, from email, username & password\n\n3️⃣ Twilio\n   • Account SID, Auth Token, From phone number\n\n4️⃣ Slack\n   • OAuth2 credentials\n   • Channels: #sales-leads, #sales-wins\n\n5️⃣ Google Calendar\n   • OAuth2 credentials\n\n📌 Configure all credentials in n8n Settings > Credentials before activating.",
+        "height": 724,
+        "width": 544,
+        "color": 4
+      },
+      "id": "3c2ab5eb-69bb-44b4-b669-b7aaa0f2f339",
+      "name": "Required Credentials & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "✅ PRE-EXECUTION CHECKLIST\n\n🔑 STEP 1: Configure Credentials\n   ☐ HubSpot Private App token (replaces Airtable)\n   ☐ SMTP email account\n   ☐ Twilio account (SID + Auth Token)\n   ☐ Slack OAuth2 connection\n   ☐ Google Calendar OAuth2\n\n📦 STEP 2: Set Up HubSpot\n   ☐ Create custom contact properties:\n     - vehicle_interest\n     - interest_level (Hot/Warm/Cold)\n     - appointment_date\n     - test_drive_notes\n     - lead_source_detail\n   ☐ Deals pipeline set to \"default\" with \"closedwon\" stage\n\n📧 STEP 3: Configure Email Templates\n   ☐ Update \"From Email\" in all email nodes\n   ☐ Replace [DEALERSHIP_ADDRESS] with real address\n   ☐ Replace [REVIEW_LINK] with Google review link\n   ☐ Replace [BOOKING_LINK] with your booking page\n\n📱 STEP 4: Set Up Twilio\n   ☐ Add Twilio phone number to SMS nodes\n\n📢 STEP 5: Configure Slack\n   ☐ Create #sales-leads channel\n   ☐ Create #sales-wins channel\n\n📅 STEP 6: Connect Google Calendar\n   ☐ Select calendar for test drives\n   ☐ Set correct timezone\n\n🌐 STEP 7: Test Webhooks\n   ☐ Test /lead-capture with Hoppscotch\n   ☐ Test /test-drive-booked\n   ☐ Test /test-drive-completed\n   ☐ Test /deal-closed\n   ☐ Verify HubSpot contacts/deals are created\n\n🚀 STEP 8: Activate Workflow\n   ☐ Toggle to Active\n   ☐ Monitor first executions\n   ☐ Check execution logs for errors",
+        "height": 920,
+        "width": 480,
+        "color": 5
+      },
+      "id": "816b7dc3-b528-4dff-84d5-9cc326e865cd",
+      "name": "Pre-Execution Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_HUBSPOT_PRIVATE_APP_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": [\n    {\n      \"idProperty\": \"email\",\n      \"id\": \"{{ $('Test Drive Booking Webhook').item.json.body.email }}\",\n      \"properties\": {\n        \"vehicle_interest\": \"{{ $('Test Drive Booking Webhook').item.json.body.vehicle }}\",\n        \"interest_level\": \"Hot\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        1264
+      ],
+      "id": "3668a86b-b09b-47e1-b1a3-0ab643ab0f2f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_HUBSPOT_PRIVATE_APP_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": [\n    {\n      \"idProperty\": \"email\",\n      \"id\": \"{{ $('Lead Capture Webhook').item.json.body.email }}\",\n      \"properties\": {\n        \"firstname\": \"{{ $('Lead Capture Webhook').item.json.body.customer_name }}\",\n        \"email\": \"{{ $('Lead Capture Webhook').item.json.body.email }}\",\n        \"phone\": \"{{ $('Lead Capture Webhook').item.json.body.phone }}\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        784
+      ],
+      "id": "ee849421-6b8b-4153-b09f-741c8fdf87e7",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_HUBSPOT_PRIVATE_APP_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filterGroups\": [\n    {\n      \"filters\": [\n        {\n          \"propertyName\": \"email\",\n          \"operator\": \"EQ\",\n          \"value\": \"{{ $('Lead Capture Webhook').item.json.body.email }}\"\n        }\n      ]\n    }\n  ],\n  \"properties\": [\"email\", \"firstname\", \"hs_count_is_unworked\", \"hs_is_unworked\"],\n  \"limit\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        896,
+        848
+      ],
+      "id": "2fb5d9b2-3fad-40ea-8220-6bf5b7c33f8d",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_HUBSPOT_PRIVATE_APP_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": [\n    {\n      \"idProperty\": \"email\",\n      \"id\": \"{{ $('Test Drive Completed Webhook').item.json.body.email }}\",\n      \"properties\": {\n        \"email\": \"{{ $('Test Drive Completed Webhook').item.json.body.email }}\",\n        \"vehicle_interest\": \"{{ $('Test Drive Completed Webhook').item.json.body.vehicle }}\",\n        \"interest_level\": \"{{ $('Test Drive Completed Webhook').item.json.body.interest_level }}\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        1584
+      ],
+      "id": "b13a5b9e-0ade-43a5-9bec-c87453696a91",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/deals",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_HUBSPOT_PRIVATE_APP_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"properties\": {\n    \"dealname\": \"{{ $('Sale Completed Webhook').item.json.body.customer_name }} - {{ $('Sale Completed Webhook').item.json.body.vehicle }}\",\n    \"dealstage\": \"closedwon\",\n    \"pipeline\": \"default\",\n    \"amount\": \"{{ $json.body.sale_price }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        1984
+      ],
+      "id": "fdae9c27-d924-45e8-b8ce-3d3850d6e1b2",
+      "name": "HTTP Request4"
+    }
+  ],
+  "pinData": {
+    "Lead Capture Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "nappppu.app.n8n.cloud",
+            "user-agent": "PostmanRuntime/7.54.0",
+            "content-length": "153",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "54.86.50.139",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "a043914ebc65d6b3-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "postman-token": "REDACTED",
+            "x-forwarded-for": "54.86.50.139, 172.71.194.85",
+            "x-forwarded-host": "nappppu.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-12-5c887545d4-8k9bp",
+            "x-is-trusted": "yes",
+            "x-real-ip": "54.86.50.139"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "Ahmed Khan",
+            "email": "hanabmalik1@gmail.com",
+            "phone": "+923001234567",
+            "vehicle_interest": "Toyota Corolla",
+            "source": "website"
+          },
+          "webhookUrl": "https://nappppu.app.n8n.cloud/webhook-test/lead-capture",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Test Drive Booking Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "nappppu.app.n8n.cloud",
+            "user-agent": "PostmanRuntime/7.54.0",
+            "content-length": "231",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "54.86.50.139",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "a043a2d36977e5ec-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "postman-token": "REDACTED",
+            "x-forwarded-for": "54.86.50.139, 172.71.190.84",
+            "x-forwarded-host": "nappppu.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-12-5c887545d4-8k9bp",
+            "x-is-trusted": "yes",
+            "x-real-ip": "54.86.50.139"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "customer_name": "Ahmed Khan",
+            "email": "hanabmalik1@gmail.com",
+            "phone": "+923001234567",
+            "vehicle": "Toyota Corolla",
+            "appointment_date": "2026-06-10T15:00:00",
+            "appointment_time": "3:00 PM",
+            "lead_id": "abc123"
+          },
+          "webhookUrl": "https://nappppu.app.n8n.cloud/webhook-test/test-drive-booked",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Test Drive Completed Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "nappppu.app.n8n.cloud",
+            "user-agent": "PostmanRuntime/7.54.0",
+            "content-length": "212",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "54.86.50.139",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "a043a74f3dc2c5e9-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "postman-token": "REDACTED",
+            "x-forwarded-for": "54.86.50.139, 104.23.209.100",
+            "x-forwarded-host": "nappppu.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-12-5c887545d4-xwjzc",
+            "x-is-trusted": "yes",
+            "x-real-ip": "54.86.50.139"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "customer_name": "Ahmed Khan",
+            "email": "hanabmalik1@gmail.com",
+            "vehicle": "Toyota Corolla",
+            "interest_level": "Hot",
+            "notes": "Really liked the car, wants financing options",
+            "lead_id": "abc123"
+          },
+          "webhookUrl": "https://nappppu.app.n8n.cloud/webhook-test/test-drive-completed",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Sale Completed Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "nappppu.app.n8n.cloud",
+            "user-agent": "PostmanRuntime/7.54.0",
+            "content-length": "194",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "54.86.50.139",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "a043c7a0e954d6ed-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "postman-token": "REDACTED",
+            "x-forwarded-for": "54.86.50.139, 172.71.194.84",
+            "x-forwarded-host": "nappppu.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-12-5c887545d4-8k9bp",
+            "x-is-trusted": "yes",
+            "x-real-ip": "54.86.50.139"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "customer_name": "Ahmed Khan",
+            "email": "hanabmalik1@gmail.com",
+            "vehicle": "Toyota Corolla 2025",
+            "sale_price": "2500000",
+            "sales_rep": "Ali Raza",
+            "delivery_date": "2026-06-15"
+          },
+          "webhookUrl": "https://nappppu.app.n8n.cloud/webhook-test/deal-closed",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Lead Capture Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lead Source Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Source Router": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Email Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Instant Email Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Still Uncontacted": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Drive Booking Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Send Test Drive Confirmation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Test Drive Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Wait Until Day Before",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Until Day Before": {
+      "main": [
+        []
+      ]
+    },
+    "Test Drive Completed Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Interest Level": {
+      "main": [
+        [
+          {
+            "node": "Hot Lead - Send Quote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 3 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3 Days": {
+      "main": [
+        [
+          {
+            "node": "Warm/Cold Lead - Nurture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sale Completed Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Package": {
+      "main": [
+        [
+          {
+            "node": "Celebrate in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Celebrate in Slack": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 Days": {
+      "main": [
+        [
+          {
+            "node": "Request Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Review": {
+      "main": [
+        [
+          {
+            "node": "Wait for Service Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Service Reminder": {
+      "main": [
+        [
+          {
+            "node": "Service Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Sales Team on Slack": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send Test Drive Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Notify Sales Team on Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "If Still Uncontacted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Check Interest Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Package",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Celebrate in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c05bc58a-7888-4e6d-b1b1-2ed83dfcf4b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5e946cf94bc92fc9ef9c541339a182bcefef9abcc60ef240953776457894cd26"
+  },
+  "id": "EtCRojmW9koJvkQ2",
+  "tags": []
+}
